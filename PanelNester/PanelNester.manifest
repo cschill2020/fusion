@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "id": "ccc09169-3761-4379-8c9c-ccf7df0f2df8",
+  "author": "",
+  "description": {
+    "": "Nest flat panels by thickness onto CNC sheets and create Manufacture setups"
+  },
+  "version": "0.1.0",
+  "runOnStartup": true,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

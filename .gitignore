@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+PanelNester/settings.json
+.DS_Store

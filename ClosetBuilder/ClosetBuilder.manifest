@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "id": "2c6e4b93-7d5b-437c-b446-8d1144108544",
+  "author": "",
+  "description": {
+    "": "Build a parametric closet (carcasses, drawers, shelves, shelf pin holes) from CB_ user parameters"
+  },
+  "version": "0.1.0",
+  "runOnStartup": true,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}
