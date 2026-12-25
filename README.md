@@ -9,6 +9,15 @@ Two Autodesk Fusion add-ins for designing a plywood closet system and cutting it
 
 Both buttons appear in **Utilities > Add-Ins** in the Design and Manufacture workspaces.
 
+![Closet built by Build Closet](docs/images/closet-3d.png)
+
+*The current closet, 96 x 79 x 22 in: sections L, M1 (drawers), M2 (pants slider) and R, with shelf pin holes wherever there are adjustable shelves.*
+
+| Front view | Nested sheets |
+|---|---|
+| ![Front view](docs/images/closet-front.png) | ![Panels nested by Nest Panels](docs/images/panel-nest.png) |
+| Hat shelves and rods in L and R, shelves on pins below; drawers in M1, pants slider placeholder in M2. | One row of 48 x 48 in sheets per thickness: 1/4 in drawer bottoms, 1/2 in drawer boxes, 3/4 in panels. The 79 in uprights are longer than the bed and are left out. |
+
 ## Install
 
 1. Download or clone this repository.
