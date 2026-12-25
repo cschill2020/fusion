@@ -8,7 +8,8 @@ IN = 2.54
 BUILD_NAME = 'Closet Build'
 NEST_NAME = 'Panel Nest'
 
-# name: (expression, unit, comment) - created only when missing, never overwritten
+# name: (expression, unit, comment). Values are created only when missing and never
+# overwritten; comments are refreshed on every build so each parameter is described.
 GLOBAL_PARAMS = [
     ('Width', '96 in', 'in', 'overall outside width'),
     ('Height', '79 in', 'in', 'overall height'),
@@ -17,11 +18,11 @@ GLOBAL_PARAMS = [
     ('ToeH', '3.5 in', 'in', 'toe kick height'),
     ('ToeSetback', '3 in', 'in', 'toe kick recess from the front'),
     ('CaseT', '0.703 in', 'in', 'carcass plywood thickness'),
-    ('BackT', '0.25 in', 'in', 'back panel thickness (BackStyle 0)'),
+    ('BackT', '0.25 in', 'in', 'back panel thickness, used when CB_BackStyle = 0'),
     ('FrontT', '0.703 in', 'in', 'drawer front thickness'),
     ('BoxT', '0.5 in', 'in', 'drawer box side thickness'),
     ('BottomT', '0.25 in', 'in', 'drawer bottom thickness'),
-    ('NailerH', '3.5 in', 'in', 'nailer strip height (BackStyle 1)'),
+    ('NailerH', '3.5 in', 'in', 'nailer strip height, used when CB_BackStyle = 1'),
     ('SlideClr', '0.5 in', 'in', 'drawer slide clearance per side'),
     ('Reveal', '0.125 in', 'in', 'gap between drawer fronts'),
     ('HatShelfGap', '11 in', 'in', 'clear space above the hat shelf'),
@@ -32,7 +33,7 @@ GLOBAL_PARAMS = [
     ('PinSpacing', '32 mm', 'mm', 'vertical pitch of shelf pin holes'),
     ('PinSetback', '37 mm', 'mm', 'hole row distance from front and back edges'),
     ('PinMargin', '2 in', 'in', 'no holes within this distance of fixed shelves'),
-    ('PantsH', '3 in', 'in', 'height of the pants slider placeholder'),
+    ('PantsH', '3 in', 'in', 'height of the pants slider placeholder (section type 3)'),
     ('BackStyle', '1', '', '0=1/4 back, 1=nailers, 2=none'),
     ('FullHeight', '1', '', '1=full-height sides, 0=stacked lower/upper boxes'),
     ('SharedSides', '1', '', '1=shared partitions, 0=separate boxes'),
@@ -53,6 +54,16 @@ DEFAULT_SECTIONS = [
     ('0 in', '1', '2', '0', '1'),     # R: shelves on pins below, rod above
 ]
 SECTION_TEMPLATE = ('0 in', '1', '2', '1', '3')
+NUM_SECTIONS_COMMENT = 'number of sections, left to right; Build creates CB_Sn_ parameters for new ones'
+
+# CB_ parameters left by earlier scripts; ClosetBuilder ignores them
+LEGACY_COMMENTS = {
+    'CB_BedSize': 'not used (left from an earlier script); safe to delete',
+    'CB_SheetX': 'not used: Nest Panels takes the sheet size from its dialog; safe to delete',
+    'CB_SheetY': 'not used: Nest Panels takes the sheet size from its dialog; safe to delete',
+    'CB_NestMargin': 'not used: Nest Panels takes the margin from its dialog; safe to delete',
+    'CB_NestGap': 'not used: Nest Panels takes the part gap from its dialog; safe to delete',
+}
 
 
 def _v(x):
@@ -69,25 +80,45 @@ def get_design(app):
 
 # ---------------------------------------------------------------- parameters
 def ensure_params(design):
-    """Create any missing CB_ parameters. Returns the names created."""
+    """Create any missing CB_ parameters and (re)write the description of every CB_
+    parameter. Returns the names created."""
     P = design.userParameters
     made = []
 
     def add(name, expr, unit, comment):
-        if P.itemByName(name) is None:
+        p = P.itemByName(name)
+        if p is None:
             P.add(name, adsk.core.ValueInput.createByString(expr), unit, comment)
             made.append(name)
+        elif p.comment != comment:
+            p.comment = comment
 
     for k, expr, unit, comment in GLOBAL_PARAMS:
         add('CB_' + k, expr, unit, comment)
-    add('CB_NumSections', str(len(DEFAULT_SECTIONS)), '', 'number of sections, left to right')
+    add('CB_NumSections', str(len(DEFAULT_SECTIONS)), '', NUM_SECTIONS_COMMENT)
     ns = int(round(P.itemByName('CB_NumSections').value))
+    tags = section_tags(ns)
     keys = ('Width', 'Lower', 'LowerQty', 'Upper', 'UpperQty')
     for i in range(1, ns + 1):
         vals = DEFAULT_SECTIONS[i - 1] if i <= len(DEFAULT_SECTIONS) else SECTION_TEMPLATE
         for k, expr in zip(keys, vals):
             unit, comment = SECTION_COMMENTS[k]
-            add('CB_S%d_%s' % (i, k), expr, unit, comment)
+            add('CB_S%d_%s' % (i, k), expr, unit, 'section %d (%s): %s' % (i, tags[i - 1], comment))
+    # describe parameters that the current layout does not use
+    for j in range(P.count):
+        p = P.item(j)
+        name = p.name
+        if name in LEGACY_COMMENTS:
+            comment = LEGACY_COMMENTS[name]
+        elif name.startswith('CB_S') and '_' in name[4:]:
+            num = name[4:].split('_', 1)[0]
+            if not num.isdigit() or int(num) <= ns:
+                continue
+            comment = 'not used while CB_NumSections is below %s' % num
+        else:
+            continue
+        if p.comment != comment:
+            p.comment = comment
     return made
 
 
